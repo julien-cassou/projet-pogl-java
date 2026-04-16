@@ -1,0 +1,84 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package "model" {
+    abstract class Observable
+    interface Observer
+
+    class Desert extends Observable
+
+    abstract class Joueur
+    class Archeologue extends Joueur
+    class Explorateur extends Joueur
+    class JoueurNone extends Joueur
+    class PorteuseDEau extends Joueur
+
+    class Case
+    class CaseCrash extends Case
+    class CaseIndice extends Case
+    class CaseOasis extends Case
+    class CaseTunnel extends Case
+    class CaseMirage extends Case
+    class CasePiste extends Case
+
+    abstract class Equipement
+    class EquipementBlaster extends Equipement
+    class EquipementBouclierSolaire extends Equipement
+    class EquipementJetpack extends Equipement
+    class EquipementVision extends Equipement
+
+    class Card
+    class Deck
+    enum Direction
+    enum Piece
+}
+
+package "controller" {
+    class Controleur
+}
+
+package "view" {
+    class ImageLoader
+    class Vue
+    class VueJoueurs
+    class VueJoueur implements Observer
+    class VueInventaire implements Observer
+    class VueCommande implements Observer
+    class VueEquipement implements Observer
+    class VueControleur implements Observer
+    class VueDesert implements Observer
+}
+
+class Main
+
+' --- Relations Modèle ---
+Desert "1" *-- "25" Case : contient
+Desert "1" o-- "0..4" Piece : inventairePiece
+Desert "1" *-- "2" Deck : possède
+Desert "1" o-- "1..4" Joueur : joueurs
+Deck "1" *-- "*" Card : contient
+CaseIndice "1" --> "0..1" CaseIndice : pair
+CaseIndice "*" --> "1" Piece : cache
+CaseTunnel "1" --> "0..1" CaseTunnel : tp
+Joueur "1" o-- "*" Equipement : possède
+Joueur "*" --> "1" Case : position
+
+' --- Relation Controleur ---
+Controleur "1" --> "1" Desert : modifie
+
+' --- Relations Vue ---
+Vue "1" *-- "1" VueControleur : contient
+Vue "1" *-- "2" VueJoueurs : contient
+Vue "1" *-- "1" VueDesert : contient
+Vue "1" *-- "1" VueCommande : contient
+VueJoueurs "1" *-- "0..2" VueJoueur : contient
+
+VueCommande "*" --> "1" Controleur : envoie actions
+VueDesert "1" --> "1" Controleur : signale clics
+VueEquipement "*" --> "1" Controleur : ordonne don/utilisation
+VueJoueur "*" --> "1" Controleur : ordonne don d'eau
+
+'--- Main ---
+Main --> Vue : lance
+
+@enduml
